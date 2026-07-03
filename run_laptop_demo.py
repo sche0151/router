@@ -1,3 +1,10 @@
+'''
+Run test:
+python run_laptop_demo.py
+
+Make sure that the video source / webcam is correctly selected
+'''
+
 import cv2
 import numpy as np
 
@@ -48,8 +55,14 @@ def main():
         no_lane_expert=no_lane_expert,
     )
 
-    # Use 0 for webcam, or replace with a video path.
-    cap = cv2.VideoCapture(0)
+    # Use 0 for webcam, or replace with a video path. 
+    # cap = cv2.VideoCapture(0)
+
+    cap = cv2.VideoCapture("demo.mp4")
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    if fps <= 0 or fps > 120:
+        fps = 30  # fallback if OpenCV reads bad metadata
+    frame_delay_ms = int(1000 / fps)
 
     if not cap.isOpened():
         raise RuntimeError("Could not open camera or video source.")
@@ -71,7 +84,8 @@ def main():
 
         cv2.imshow("Lane Router Demo", visual)
 
-        key = cv2.waitKey(1) & 0xFF
+        # key = cv2.waitKey(1) & 0xFF                       ## Need to activate this for webcam
+        key = cv2.waitKey(frame_delay_ms) & 0xFF            ## Need to activate this for video input
 
         if key == ord("q"):
             break
