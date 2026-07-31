@@ -187,7 +187,7 @@ class HeuristicLanePresenceRouter:
     This is not a replacement for a trained model.
     It uses edges + Hough lines in the road ROI to produce a rough lane probability.
 
-    Use this to test your pipeline before your PyTorch router model is trained.
+    Use this to test pipeline before PyTorch router model is trained.
     """
 
     def __init__(self, cfg: Optional[LaneRouterConfig] = None):

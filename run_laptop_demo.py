@@ -7,19 +7,22 @@ Make sure that the video source / webcam is correctly selected
 
 import cv2
 import numpy as np
+import torch
 
 from lane_router import (
     LaneRouterConfig,
     HeuristicLanePresenceRouter,
+    LanePresenceRouter,
     RoutedLanePipeline,
     draw_router_overlay,
 )
 
+from tiny_lane_model import TinyLanePresenceCNN
 
 def lane_expert(frame_bgr: np.ndarray):
     """
-    Placeholder for your real lane expert.
-    Replace this with your lane segmentation / lane geometry model.
+    Placeholder for real lane expert.
+    Replace this with lane segmentation / lane geometry model.
     """
     return {
         "expert": "lane_expert",
@@ -29,8 +32,8 @@ def lane_expert(frame_bgr: np.ndarray):
 
 def no_lane_expert(frame_bgr: np.ndarray):
     """
-    Placeholder for your no-lane expert.
-    Replace this with your no-lane model or fallback logic.
+    Placeholder for no-lane expert.
+    Replace this with no-lane model or fallback logic.
     """
     return {
         "expert": "no_lane_expert",
@@ -40,14 +43,30 @@ def no_lane_expert(frame_bgr: np.ndarray):
 
 def main():
     cfg = LaneRouterConfig(
+        input_width=224,
+        input_height=128,
         roi_y_start_frac=0.40,
         lane_on_threshold=0.70,
         lane_off_threshold=0.35,
         ema_alpha=0.25,
-        hold_previous_for_frames=5,
     )
 
-    router = HeuristicLanePresenceRouter(cfg)
+    model = TinyLanePresenceCNN()
+
+    checkpoint = torch.load(
+    "checkpoints/lane_router_best_f1.pt",
+        map_location=cfg.device,
+    )
+
+    model.load_state_dict(checkpoint["model_state_dict"])
+
+    router = LanePresenceRouter(
+        model=model,
+        cfg=cfg,
+        model_outputs_probability=False,
+    )
+
+    router_placeholder = HeuristicLanePresenceRouter(cfg)
 
     pipeline = RoutedLanePipeline(
         router=router,
